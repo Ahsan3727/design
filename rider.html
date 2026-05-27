@@ -1,0 +1,1633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <title>GrocerEase Rider Pro — Delivery Partner App</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --g50: #f0fdf4;
+            --g100: #dcfce7;
+            --g200: #bbf7d0;
+            --g300: #86efac;
+            --g400: #4ade80;
+            --g500: #22c55e;
+            --g600: #16a34a;
+            --g700: #15803d;
+            --g800: #166534;
+            --g900: #14532d;
+            --white: #fff;
+            --s50: #f8fafc;
+            --s100: #f1f5f9;
+            --s200: #e2e8f0;
+            --s300: #cbd5e1;
+            --s400: #94a3b8;
+            --s500: #64748b;
+            --s600: #475569;
+            --s700: #334155;
+            --s800: #1e293b;
+            --s900: #0f172a;
+            --red: #ef4444;
+            --red50: #fef2f2;
+            --amber: #f59e0b;
+            --amber50: #fffbeb;
+            --amber600: #d97706;
+            --blue: #3b82f6;
+            --blue50: #eff6ff;
+            --blue600: #2563eb;
+            --orange500: #f97316;
+            --purple: #8b5cf6;
+            --purple50: #f5f3ff;
+            --teal: #0d9488;
+            --teal50: #f0fdfa;
+            --radius-xs: 6px;
+            --radius-sm: 10px;
+            --radius-md: 14px;
+            --radius-lg: 18px;
+            --radius-xl: 22px;
+            --radius-2xl: 28px;
+            --radius-full: 9999px;
+            --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 8px 28px rgba(0, 0, 0, 0.12);
+            --shadow-xl: 0 16px 45px rgba(0, 0, 0, 0.16);
+            --font: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            --safe-bottom: env(safe-area-inset-bottom, 20px);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        html {
+            font-size: 16px;
+            scroll-behavior: smooth;
+        }
+        body {
+            background: #dde4ed;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: var(--font);
+            padding: clamp(0px, 2vw, 20px);
+        }
+        .phone-frame {
+            width: 100%;
+            max-width: 430px;
+            height: 100vh;
+            max-height: 930px;
+            background: var(--white);
+            border-radius: clamp(0px, 3vw, 44px);
+            box-shadow: var(--shadow-xl), 0 0 0 2px #1a1a1a, 0 0 0 5px #2d2d2d, 0 0 0 7px #1a1a1a;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+        @media (max-width: 440px) {
+            .phone-frame {
+                max-width: 100%;
+                height: 100vh;
+                max-height: 100vh;
+                border-radius: 0;
+                box-shadow: none;
+            }
+            body {
+                padding: 0;
+            }
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 24px 8px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--s900);
+            flex-shrink: 0;
+            background: var(--white);
+            z-index: 10;
+        }
+        .status-bar .time {
+            font-weight: 700;
+            font-size: 13px;
+        }
+        .status-icons {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+            font-size: 11px;
+            color: var(--s700);
+        }
+        .dynamic-island {
+            width: 110px;
+            height: 30px;
+            background: #0a0a0a;
+            border-radius: 20px;
+            margin: 0 auto;
+            flex-shrink: 0;
+            margin-bottom: 6px;
+        }
+        @media (max-width: 440px) {
+            .dynamic-island {
+                display: none;
+            }
+        }
+
+        .main-scroll {
+            flex: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 100px;
+            scroll-behavior: smooth;
+        }
+        .main-scroll::-webkit-scrollbar {
+            width: 0;
+        }
+
+        .screen {
+            display: none;
+            padding: 0 16px;
+            animation: screenIn 0.35s ease;
+        }
+        .screen.active {
+            display: block;
+        }
+        @keyframes screenIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            color: var(--s900);
+        }
+        h2 {
+            font-size: 19px;
+            font-weight: 700;
+            letter-spacing: -0.4px;
+            color: var(--s900);
+        }
+        h3 {
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            color: var(--s900);
+        }
+        h4 {
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: -0.2px;
+            color: var(--s800);
+        }
+        .text-xs {
+            font-size: 11px;
+        }
+        .text-sm {
+            font-size: 13px;
+        }
+        .text-muted {
+            color: var(--s400);
+            font-size: 12px;
+        }
+        .text-green {
+            color: var(--g600);
+        }
+        .text-red {
+            color: var(--red);
+        }
+        .text-amber {
+            color: var(--amber600);
+        }
+        .text-blue {
+            color: var(--blue600);
+        }
+        .font-bold {
+            font-weight: 700;
+        }
+        .font-extrabold {
+            font-weight: 800;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            letter-spacing: -0.2px;
+            transition: all var(--transition);
+            font-family: var(--font);
+            outline: none;
+            white-space: nowrap;
+            text-decoration: none;
+        }
+        .btn:active {
+            transform: scale(0.95);
+        }
+        .btn-primary {
+            background: var(--g600);
+            color: white;
+            padding: 14px 22px;
+            border-radius: var(--radius-full);
+            font-size: 15px;
+            width: 100%;
+            box-shadow: 0 4px 18px rgba(22, 163, 74, 0.3);
+        }
+        .btn-primary:active {
+            background: var(--g700);
+            box-shadow: 0 2px 8px rgba(22, 163, 74, 0.4);
+        }
+        .btn-outline {
+            background: transparent;
+            border: 1.5px solid var(--s200);
+            padding: 12px 20px;
+            border-radius: var(--radius-full);
+            font-size: 14px;
+            color: var(--s600);
+            width: 100%;
+        }
+        .btn-outline:active {
+            background: var(--s50);
+            border-color: var(--g400);
+        }
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 12px;
+            border-radius: var(--radius-full);
+        }
+        .btn-xs {
+            padding: 5px 10px;
+            font-size: 10px;
+            border-radius: var(--radius-full);
+            font-weight: 700;
+        }
+        .btn-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            padding: 0;
+            font-size: 16px;
+            background: var(--s100);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition);
+            color: var(--s600);
+            flex-shrink: 0;
+        }
+        .btn-icon:active {
+            transform: scale(0.85);
+            background: var(--g100);
+            color: var(--g600);
+        }
+        .btn-icon.sm {
+            width: 32px;
+            height: 32px;
+            font-size: 13px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 20px;
+            height: 20px;
+            border-radius: var(--radius-full);
+            font-size: 10px;
+            font-weight: 700;
+            padding: 0 7px;
+            background: var(--red);
+            color: white;
+        }
+        .badge.green {
+            background: var(--g100);
+            color: var(--g700);
+        }
+        .badge.amber {
+            background: var(--amber50);
+            color: var(--amber600);
+        }
+        .badge.blue {
+            background: var(--blue50);
+            color: var(--blue600);
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            border: 1px solid var(--s200);
+            box-shadow: var(--shadow-xs);
+            margin-bottom: 10px;
+            transition: all var(--transition);
+        }
+        .card:active {
+            box-shadow: var(--shadow-md);
+            border-color: var(--g300);
+        }
+        .card-accent {
+            border-left: 4px solid var(--g500);
+        }
+        .card-blue {
+            border-left: 4px solid var(--blue);
+        }
+        .card-amber {
+            border-left: 4px solid var(--amber);
+        }
+
+        .input-group {
+            background: var(--s50);
+            border-radius: var(--radius-md);
+            padding: 6px 14px;
+            border: 1.5px solid var(--s200);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            transition: all var(--transition);
+        }
+        .input-group:focus-within {
+            border-color: var(--g400);
+            background: var(--white);
+            box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.06);
+        }
+        .input-group input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 12px 0;
+            font-size: 14px;
+            outline: none;
+            color: var(--s900);
+            font-family: var(--font);
+            letter-spacing: -0.2px;
+        }
+        .input-group input::placeholder {
+            color: var(--s400);
+        }
+        .input-icon {
+            color: var(--s400);
+            font-size: 15px;
+            flex-shrink: 0;
+        }
+
+        .toggle-switch {
+            width: 50px;
+            height: 28px;
+            border-radius: 14px;
+            background: var(--s300);
+            cursor: pointer;
+            transition: all var(--transition);
+            position: relative;
+            flex-shrink: 0;
+        }
+        .toggle-switch.active {
+            background: var(--g500);
+        }
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: white;
+            transition: all var(--transition);
+            box-shadow: var(--shadow-sm);
+        }
+        .toggle-switch.active::after {
+            left: 25px;
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .stat-card {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            padding: 14px;
+            border: 1px solid var(--s200);
+            box-shadow: var(--shadow-xs);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all var(--transition);
+            cursor: pointer;
+        }
+        .stat-card:active {
+            box-shadow: var(--shadow-md);
+            transform: scale(0.97);
+        }
+        .stat-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+            flex-shrink: 0;
+        }
+        .stat-icon.green {
+            background: var(--g50);
+            color: var(--g600);
+        }
+        .stat-icon.amber {
+            background: var(--amber50);
+            color: var(--amber600);
+        }
+        .stat-icon.blue {
+            background: var(--blue50);
+            color: var(--blue);
+        }
+        .stat-icon.purple {
+            background: var(--purple50);
+            color: var(--purple);
+        }
+        .stat-icon.red {
+            background: var(--red50);
+            color: var(--red);
+        }
+        .stat-icon.teal {
+            background: var(--teal50);
+            color: var(--teal);
+        }
+
+        .order-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 5px 10px;
+            border-radius: var(--radius-full);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+        }
+        .order-status.pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        .order-status.accepted {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        .order-status.picked {
+            background: #f3e8ff;
+            color: #6b21a8;
+        }
+        .order-status.onway {
+            background: #fff7ed;
+            color: #c2410c;
+        }
+        .order-status.completed {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .divider {
+            height: 1px;
+            background: var(--s200);
+            margin: 10px 0;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: var(--s200);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 6px;
+        }
+        .progress-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.6s ease;
+        }
+        .progress-fill.green {
+            background: var(--g500);
+        }
+        .progress-fill.amber {
+            background: var(--amber);
+        }
+        .progress-fill.blue {
+            background: var(--blue);
+        }
+
+        .map-container {
+            width: 100%;
+            height: 280px;
+            background: #e8f5e9;
+            border-radius: var(--radius-lg);
+            position: relative;
+            overflow: hidden;
+            border: 2px solid var(--s200);
+            margin-bottom: 10px;
+        }
+        canvas.map-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        .map-overlay {
+            position: absolute;
+            bottom: 12px;
+            left: 10px;
+            right: 10px;
+            z-index: 10;
+            display: flex;
+            gap: 8px;
+        }
+        .map-overlay button {
+            flex: 1;
+            background: white;
+            border: none;
+            padding: 10px;
+            border-radius: var(--radius-full);
+            font-weight: 600;
+            font-size: 12px;
+            cursor: pointer;
+            box-shadow: var(--shadow-md);
+            font-family: var(--font);
+            letter-spacing: -0.2px;
+            transition: all var(--transition);
+        }
+        .map-overlay button:active {
+            transform: scale(0.94);
+            background: var(--g50);
+        }
+
+        .toast-container {
+            position: absolute;
+            top: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 300;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+        .toast {
+            background: var(--s800);
+            color: white;
+            padding: 10px 20px;
+            border-radius: var(--radius-full);
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: -0.2px;
+            animation: toastIn 0.35s ease, toastOut 0.3s ease 2.4s forwards;
+            white-space: nowrap;
+            box-shadow: var(--shadow-lg);
+        }
+        @keyframes toastIn {
+            from {
+                opacity: 0;
+                transform: translateY(-16px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        @keyframes toastOut {
+            from {
+                opacity: 1;
+            }
+            to {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+        }
+
+        .tab-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 6px calc(8px + var(--safe-bottom));
+            border-top: 0.5px solid var(--s200);
+            z-index: 50;
+            border-radius: 0 0 var(--radius-2xl) var(--radius-2xl);
+        }
+        @media (max-width: 440px) {
+            .tab-bar {
+                border-radius: 0;
+            }
+        }
+        .tab-item {
+            text-align: center;
+            font-size: 10px;
+            color: var(--s400);
+            cursor: pointer;
+            transition: all var(--transition);
+            padding: 5px 6px;
+            border-radius: var(--radius-sm);
+            letter-spacing: -0.1px;
+            position: relative;
+            border: none;
+            background: transparent;
+            font-family: var(--font);
+            outline: none;
+            flex: 1;
+            max-width: 85px;
+        }
+        .tab-item.active {
+            color: var(--g600);
+            font-weight: 600;
+        }
+        .tab-item .tab-icon {
+            font-size: 20px;
+            margin-bottom: 3px;
+            display: block;
+            transition: transform var(--transition);
+            position: relative;
+        }
+        .tab-item:active .tab-icon {
+            transform: scale(1.15);
+        }
+        .tab-badge {
+            position: absolute;
+            top: -6px;
+            right: -12px;
+            background: var(--red);
+            color: white;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            font-size: 9px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid white;
+        }
+
+        .avatar {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+            color: white;
+            font-weight: 700;
+        }
+        .avatar.lg {
+            width: 72px;
+            height: 72px;
+            font-size: 30px;
+        }
+        .avatar.green {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+        }
+        .avatar.amber {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+        }
+
+        .notification-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--red);
+            display: inline-block;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.4;
+            }
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 0 2px;
+        }
+        .section-header a {
+            font-size: 13px;
+            color: var(--g600);
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .flex-center {
+            display: flex;
+            align-items: center;
+        }
+        .gap-4 {
+            gap: 4px;
+        }
+        .gap-6 {
+            gap: 6px;
+        }
+        .gap-8 {
+            gap: 8px;
+        }
+        .gap-10 {
+            gap: 10px;
+        }
+        .gap-12 {
+            gap: 12px;
+        }
+        .gap-16 {
+            gap: 16px;
+        }
+        .mt-2 {
+            margin-top: 2px;
+        }
+        .mt-4 {
+            margin-top: 4px;
+        }
+        .mt-6 {
+            margin-top: 6px;
+        }
+        .mt-8 {
+            margin-top: 8px;
+        }
+        .mt-10 {
+            margin-top: 10px;
+        }
+        .mt-12 {
+            margin-top: 12px;
+        }
+        .mt-16 {
+            margin-top: 16px;
+        }
+        .mt-20 {
+            margin-top: 20px;
+        }
+        .mb-2 {
+            margin-bottom: 2px;
+        }
+        .mb-4 {
+            margin-bottom: 4px;
+        }
+        .mb-6 {
+            margin-bottom: 6px;
+        }
+        .mb-8 {
+            margin-bottom: 8px;
+        }
+        .mb-10 {
+            margin-bottom: 10px;
+        }
+        .mb-12 {
+            margin-bottom: 12px;
+        }
+        .mb-16 {
+            margin-bottom: 16px;
+        }
+        .mb-20 {
+            margin-bottom: 20px;
+        }
+        .text-center {
+            text-align: center;
+        }
+        .text-right {
+            text-align: right;
+        }
+        .w-full {
+            width: 100%;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 0;
+            border-bottom: 1px solid var(--s200);
+            cursor: pointer;
+            transition: all var(--transition);
+            font-size: 14px;
+            letter-spacing: -0.2px;
+            color: var(--s700);
+        }
+        .menu-item:last-child {
+            border-bottom: none;
+        }
+        .menu-item:active {
+            background: var(--s50);
+            margin: 0 -16px;
+            padding: 14px 16px;
+            border-radius: var(--radius-sm);
+        }
+        .menu-item .menu-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            background: var(--s100);
+            flex-shrink: 0;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--s400);
+        }
+        .empty-state .empty-icon {
+            font-size: 56px;
+            margin-bottom: 12px;
+            opacity: 0.6;
+        }
+        .empty-state h4 {
+            color: var(--s600);
+            margin-bottom: 4px;
+        }
+
+        .earn-card {
+            background: linear-gradient(135deg, #14532d, #166534);
+            color: white;
+            border-radius: var(--radius-xl);
+            padding: 20px 18px;
+            margin-bottom: 16px;
+            border: none;
+            box-shadow: var(--shadow-lg);
+        }
+        .earn-card h1 {
+            color: white;
+            font-size: 32px;
+            margin: 4px 0;
+        }
+        .earn-card .earn-sub {
+            opacity: 0.8;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <div class="phone-frame" id="phoneFrame">
+        <div class="status-bar">
+            <span class="time">9:41</span>
+            <span class="status-icons"><i class="fas fa-signal"></i> <i class="fas fa-wifi"></i> <i class="fas fa-battery-full"></i></span>
+        </div>
+        <div class="dynamic-island"></div>
+        <div class="toast-container" id="toastContainer"></div>
+
+        <div class="main-scroll" id="mainScroll">
+            <!-- LOGIN SCREEN -->
+            <div id="loginScreen" class="screen active">
+                <div style="text-align:center;padding:50px 0 30px;">
+                    <span style="font-size:68px;display:block;margin-bottom:12px;">🛵</span>
+                    <h1 style="letter-spacing:-0.6px;">GrocerEase</h1>
+                    <p class="text-muted" style="font-size:15px;">Rider Partner App</p>
+                </div>
+                <div class="card" style="border-radius:var(--radius-xl);padding:22px 18px;">
+                    <h3 class="mb-12 text-center">Welcome Back</h3>
+                    <div class="input-group"><i class="fas fa-envelope input-icon"></i><input type="email" id="riderEmail" placeholder="Email address" value="james.rider@grocerease.com"></div>
+                    <div class="input-group"><i class="fas fa-lock input-icon"></i><input type="password" id="riderPassword" placeholder="Password" value="password123"></div>
+                    <button class="btn btn-primary mt-8" onclick="handleLogin()">Sign In</button>
+                    <p class="text-center mt-12 text-muted">Don't have an account? <a style="color:var(--g600);cursor:pointer;font-weight:600;" onclick="showToast('📝 Contact support to register')">Register</a></p>
+                </div>
+                <p class="text-center text-muted mt-16" style="font-size:10px;">By signing in, you agree to our Terms & Privacy Policy</p>
+            </div>
+
+            <!-- DASHBOARD SCREEN -->
+            <div id="dashboardScreen" class="screen">
+                <div class="flex-between mb-12">
+                    <div class="flex-center gap-10">
+                        <div class="avatar green">👤</div>
+                        <div>
+                            <h3 class="mb-2">Hello, <span id="riderName">Rider</span></h3>
+                            <div class="flex-center gap-4">
+                                <span style="font-size:11px;color:var(--amber);">⭐ 4.9</span>
+                                <span class="text-muted">· 287 deliveries</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex-center gap-8">
+                        <span style="font-size:12px;font-weight:600;color:var(--g600);" id="onlineStatusText">Online</span>
+                        <div class="toggle-switch active" id="onlineToggle" onclick="toggleOnline()"></div>
+                    </div>
+                </div>
+                <div class="stat-grid">
+                    <div class="stat-card" onclick="navigateTo('earningsScreen')"><div class="stat-icon green">💰</div><div><p class="text-muted text-xs">Today's Earnings</p><h3 class="text-green" id="todayEarnings">$0.00</h3></div></div>
+                    <div class="stat-card"><div class="stat-icon blue">📦</div><div><p class="text-muted text-xs">Completed</p><h3 id="completedCount">0</h3></div></div>
+                    <div class="stat-card"><div class="stat-icon amber">⏱️</div><div><p class="text-muted text-xs">Avg Delivery</p><h3>22 min</h3></div></div>
+                    <div class="stat-card"><div class="stat-icon purple">🎯</div><div><p class="text-muted text-xs">Acceptance</p><h3>94%</h3></div></div>
+                </div>
+                <div class="section-header"><h3>🆕 Available Orders Nearby</h3><a onclick="showToast('🔄 Refreshing...')">Refresh</a></div>
+                <div id="availableOrdersContainer"><div class="empty-state"><div class="empty-icon">📭</div><h4>No orders nearby</h4><p class="text-muted">New orders will appear here</p></div></div>
+                <div class="section-header mt-12"><h3>📊 Weekly Performance</h3></div>
+                <div class="card" style="padding:14px;">
+                    <div class="flex-between mb-4"><span class="text-xs">Mon</span><span class="text-xs">Tue</span><span class="text-xs">Wed</span><span class="text-xs">Thu</span><span class="text-xs">Fri</span><span class="text-xs">Sat</span><span class="text-xs">Sun</span></div>
+                    <div style="display:flex;align-items:flex-end;gap:5px;height:55px;">
+                        <div style="flex:1;background:var(--g400);border-radius:3px 3px 0 0;height:60%;"></div>
+                        <div style="flex:1;background:var(--g400);border-radius:3px 3px 0 0;height:80%;"></div>
+                        <div style="flex:1;background:var(--g400);border-radius:3px 3px 0 0;height:45%;"></div>
+                        <div style="flex:1;background:var(--g400);border-radius:3px 3px 0 0;height:70%;"></div>
+                        <div style="flex:1;background:var(--g500);border-radius:3px 3px 0 0;height:90%;"></div>
+                        <div style="flex:1;background:var(--g300);border-radius:3px 3px 0 0;height:30%;"></div>
+                        <div style="flex:1;background:var(--g300);border-radius:3px 3px 0 0;height:20%;"></div>
+                    </div>
+                    <p class="text-muted mt-6 text-center">This week: <strong style="color:var(--g600);">$184.50</strong></p>
+                </div>
+            </div>
+
+            <!-- AVAILABLE ORDERS SCREEN -->
+            <div id="availableOrdersScreen" class="screen">
+                <h2 class="mb-12">📋 Available Orders</h2>
+                <div class="input-group mb-8"><i class="fas fa-search input-icon"></i><input type="text" placeholder="Search orders by address or ID..." oninput="filterAvailableOrders(this.value)"></div>
+                <div class="flex-between mb-8"><span class="text-muted">Sort by:</span><div class="flex-center gap-4"><button class="btn btn-xs" style="background:var(--g100);color:var(--g700);">Nearest</button><button class="btn btn-xs" style="background:var(--s100);color:var(--s500);">Highest Pay</button><button class="btn btn-xs" style="background:var(--s100);color:var(--s500);">Newest</button></div></div>
+                <div id="allAvailableOrdersContainer"></div>
+            </div>
+
+            <!-- ACTIVE ORDERS SCREEN -->
+            <div id="activeOrdersScreen" class="screen">
+                <h2 class="mb-12">🚚 My Active Orders</h2>
+                <div id="activeOrdersList"></div>
+            </div>
+
+            <!-- ORDER DETAIL SCREEN -->
+            <div id="orderDetailScreen" class="screen">
+                <div class="flex-between mb-8">
+                    <button class="btn-icon" onclick="navigateTo('activeOrdersScreen')">←</button>
+                    <h2>Order #<span id="detailOrderId">0</span></h2>
+                    <span id="detailOrderStatus" class="order-status accepted">Accepted</span>
+                </div>
+                <div class="card card-accent mb-8">
+                    <p class="text-muted mb-2">📍 Pickup Location</p>
+                    <strong id="pickupAddress">Store Address</strong>
+                    <p class="text-xs text-muted mt-2">Distance: 0.5 km</p>
+                </div>
+                <div class="card card-blue mb-8">
+                    <p class="text-muted mb-2">🏠 Dropoff Location</p>
+                    <strong id="dropoffAddress">Customer Address</strong>
+                    <p class="text-xs text-muted mt-2">Distance: 2.3 km</p>
+                </div>
+                <div class="card mb-8">
+                    <div class="flex-between mb-4"><span>📦 Items</span><strong id="detailItemCount">0</strong></div>
+                    <div class="flex-between mb-4"><span>💵 Order Total</span><strong id="detailOrderTotal">$0.00</strong></div>
+                    <div class="flex-between mb-4"><span>🎁 Customer Tip</span><strong style="color:var(--amber600);" id="detailOrderTip">$0.00</strong></div>
+                    <div class="divider"></div>
+                    <div class="flex-between"><span class="font-bold">You Earn</span><strong style="font-size:18px;color:var(--g600);" id="detailEarnings">$0.00</strong></div>
+                </div>
+                <div class="card mb-8">
+                    <h4 class="mb-6">👤 Customer Info</h4>
+                    <div class="flex-between mb-2"><span id="detailCustomerName">Customer Name</span><span class="text-muted" id="detailCustomerPhone">+234 800 000 0000</span></div>
+                    <div class="flex-center gap-8 mt-8">
+                        <button class="btn btn-sm" style="background:var(--blue50);color:var(--blue600);flex:1;" onclick="showToast('📞 Calling customer...')"><i class="fas fa-phone"></i> Call</button>
+                        <button class="btn btn-sm" style="background:var(--g50);color:var(--g600);flex:1;" onclick="showToast('💬 Opening chat with customer...')"><i class="fas fa-comment"></i> Chat</button>
+                    </div>
+                </div>
+                <button class="btn btn-primary mt-8" onclick="openMapForOrder()">🗺️ Open Live Navigation</button>
+                <div id="orderStatusActions" class="mt-12"></div>
+            </div>
+
+            <!-- MAP / NAVIGATION SCREEN -->
+            <div id="mapScreen" class="screen">
+                <div class="flex-between mb-8">
+                    <button class="btn-icon" onclick="closeMap()">←</button>
+                    <h2>🗺️ Live Navigation</h2>
+                    <span id="mapOrderStatusBadge" class="order-status onway">On Way</span>
+                </div>
+                <div class="map-container" id="mapContainer">
+                    <canvas class="map-canvas" id="mapCanvas"></canvas>
+                    <div class="map-overlay">
+                        <button id="navPickupBtn" onclick="navigateToPickup()">📍 Go to Pickup</button>
+                        <button id="navDropoffBtn" onclick="navigateToDropoff()">🏠 Go to Dropoff</button>
+                    </div>
+                </div>
+                <div class="card mt-8">
+                    <div class="flex-between mb-2"><span>🚦 Current Status</span><strong id="mapStatusText">Heading to pickup</strong></div>
+                    <div class="flex-between mb-2"><span>⏱️ ETA</span><strong id="mapETA">5 min</strong></div>
+                    <div class="flex-between mb-2"><span>📏 Distance Remaining</span><strong id="mapDistance">0.5 km</strong></div>
+                    <div class="divider"></div>
+                    <div class="flex-between"><span>📍 Current Location</span><span class="text-muted" id="mapCurrentLoc">Lekki Phase 1</span></div>
+                </div>
+            </div>
+
+            <!-- EARNINGS SCREEN -->
+            <div id="earningsScreen" class="screen">
+                <h2 class="mb-12">💰 My Earnings</h2>
+                <div class="earn-card">
+                    <p class="earn-sub">Total Balance</p>
+                    <h1 id="totalEarnings">$0.00</h1>
+                    <div class="flex-between mt-8">
+                        <span style="font-size:12px;opacity:0.8;">This week: $184.50</span>
+                        <button class="btn btn-sm" style="background:white;color:var(--g800);font-weight:700;">💳 Cash Out</button>
+                    </div>
+                </div>
+                <div class="flex-between mb-8">
+                    <button class="btn btn-sm" style="background:var(--g100);color:var(--g700);font-weight:700;">Daily</button>
+                    <button class="btn btn-sm" style="background:var(--s100);color:var(--s500);">Weekly</button>
+                    <button class="btn btn-sm" style="background:var(--s100);color:var(--s500);">Monthly</button>
+                </div>
+                <div id="earningsHistory"></div>
+            </div>
+
+            <!-- NOTIFICATIONS SCREEN -->
+            <div id="notificationsScreen" class="screen">
+                <h2 class="mb-12">🔔 Notifications</h2>
+                <div id="notificationsList"></div>
+            </div>
+
+            <!-- PROFILE SCREEN -->
+            <div id="profileScreen" class="screen">
+                <div class="text-center mb-16">
+                    <div class="avatar green lg" style="margin:0 auto;">👤</div>
+                    <h3 class="mt-8" id="profileName">Rider Name</h3>
+                    <p class="text-muted" id="profileEmail">rider@email.com</p>
+                    <div class="flex-center gap-4 justify-center mt-4">
+                        <span style="color:var(--amber);">⭐ 4.9</span>
+                        <span class="text-muted">· 287 deliveries · 94% acceptance</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="menu-item" onclick="navigateTo('earningsScreen')"><span class="menu-icon">💰</span> Earnings & Payouts <span style="margin-left:auto;color:var(--s400);">→</span></div>
+                    <div class="menu-item" onclick="showToast('🛵 Vehicle: Honda Scooter 2023 - Active')"><span class="menu-icon">🛵</span> Vehicle Information <span style="margin-left:auto;color:var(--s400);">→</span></div>
+                    <div class="menu-item" onclick="showToast('📄 License, Insurance & Registration - All Verified')"><span class="menu-icon">📄</span> Documents & License <span style="margin-left:auto;color:var(--s400);">→</span></div>
+                    <div class="menu-item" onclick="navigateTo('notificationsScreen')"><span class="menu-icon">🔔</span> Notifications <span id="notifBadge" class="badge" style="margin-left:auto;display:none;">0</span></div>
+                    <div class="menu-item" onclick="showToast('⚙️ App settings opened')"><span class="menu-icon">⚙️</span> Settings <span style="margin-left:auto;color:var(--s400);">→</span></div>
+                    <div class="menu-item" onclick="showToast('❓ Help center - FAQs & Support')"><span class="menu-icon">❓</span> Help & Support <span style="margin-left:auto;color:var(--s400);">→</span></div>
+                    <div class="menu-item" onclick="showToast('👥 Refer a rider - Earn $50 bonus!')"><span class="menu-icon">👥</span> Refer a Rider <span style="margin-left:auto;color:var(--s400);">→</span></div>
+                </div>
+                <button class="btn btn-outline mt-16" style="color:var(--red);border-color:#fecaca;" onclick="handleLogout()">Sign Out</button>
+                <p class="text-center text-muted mt-8" style="font-size:10px;">GrocerEase Rider v4.0.1 · Build 2024</p>
+            </div>
+        </div>
+
+        <!-- TAB BAR -->
+        <div class="tab-bar" id="mainTabBar" style="display:none;">
+            <button class="tab-item active" data-screen="dashboardScreen" onclick="navigateTab('dashboardScreen',this)"><span class="tab-icon">🏠</span>Home</button>
+            <button class="tab-item" data-screen="availableOrdersScreen" onclick="navigateTab('availableOrdersScreen',this)"><span class="tab-icon">📋</span>Orders</button>
+            <button class="tab-item" data-screen="activeOrdersScreen" onclick="navigateTab('activeOrdersScreen',this)"><span class="tab-icon" style="position:relative;">🚚<span class="tab-badge" id="activeOrdersBadge" style="display:none;">0</span></span>Active</button>
+            <button class="tab-item" data-screen="earningsScreen" onclick="navigateTab('earningsScreen',this)"><span class="tab-icon">💰</span>Earnings</button>
+            <button class="tab-item" data-screen="profileScreen" onclick="navigateTab('profileScreen',this)"><span class="tab-icon">👤</span>Profile</button>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ============ STATE ============
+            const rider = { name: 'James Williams', email: 'james.rider@grocerease.com', phone: '+234 801 234 5678',
+                rating: 4.9, deliveries: 287, acceptance: 94, avgTime: 22, isOnline: true };
+
+            let availableOrders = [
+                { id: 201, pickup: 'FreshMart Store, Lekki Phase 1', dropoff: '61 Hopper Street, Lekki', items: 5,
+                    total: 23.50, tip: 3.00, status: 'pending', distance: '0.5 km', customer: 'Sarah Johnson',
+                    customerPhone: '+234 800 111 2233', pickupLat: 6.434, pickupLng: 3.465, dropLat: 6.428,
+                    dropLng: 3.472 },
+                { id: 202, pickup: 'GreenValley Supermarket, Ikoyi', dropoff: '12 Marina Road, Lagos Island',
+                    items: 3, total: 15.75, tip: 2.00, status: 'pending', distance: '0.8 km',
+                customer: 'David Okonkwo', customerPhone: '+234 800 222 3344', pickupLat: 6.445, pickupLng: 3.432,
+                    dropLat: 6.453, dropLng: 3.395 },
+                { id: 203, pickup: 'OrganicHub, Victoria Island', dropoff: '45 Allen Avenue, Ikeja', items: 8,
+                    total: 42.00, tip: 5.00, status: 'pending', distance: '1.2 km', customer: 'Amara Eze',
+                    customerPhone: '+234 800 333 4455', pickupLat: 6.428, pickupLng: 3.421, dropLat: 6.460,
+                    dropLng: 3.380 },
+                { id: 204, pickup: 'CityMart Express, Surulere', dropoff: '78 Bode Thomas, Surulere', items: 2,
+                    total: 11.25, tip: 1.50, status: 'pending', distance: '0.3 km', customer: 'Femi Adebayo',
+                    customerPhone: '+234 800 444 5566', pickupLat: 6.455, pickupLng: 3.390, dropLat: 6.458,
+                    dropLng: 3.385 },
+                { id: 205, pickup: 'MegaStore, Yaba', dropoff: '22 Herbert Macaulay, Yaba', items: 6, total: 31.80,
+                    tip: 4.00, status: 'pending', distance: '0.6 km', customer: 'Chidinma Okafor',
+                    customerPhone: '+234 800 555 6677', pickupLat: 6.510, pickupLng: 3.375, dropLat: 6.515,
+                    dropLng: 3.368 },
+            ];
+            let activeOrders = [];
+            let completedOrders = [
+                { id: 101, pickup: 'FreshMart Store', dropoff: '61 Hopper Street', items: 4, total: 18.50, tip: 2.50,
+                    status: 'completed', completedAt: new Date(Date.now() - 3600000), customer: 'Sarah Johnson' },
+                { id: 102, pickup: 'GreenValley', dropoff: '12 Marina Road', items: 3, total: 15.75, tip: 2.00,
+                    status: 'completed', completedAt: new Date(Date.now() - 7200000), customer: 'David Okonkwo' },
+                { id: 103, pickup: 'OrganicHub', dropoff: '45 Allen Avenue', items: 8, total: 42.00, tip: 5.00,
+                    status: 'completed', completedAt: new Date(Date.now() - 10800000), customer: 'Amara Eze' },
+            ];
+            let notifications = [
+                { id: 1, title: '🆕 New order available!', body: 'Order #206 - $28.50 · 0.4 km away', time: '2 min ago',
+                    read: false },
+                { id: 2, title: '💝 Tip received!', body: 'You received a $5.00 tip from Amara Eze', time: '1 hour ago',
+                    read: false },
+                { id: 3, title: '📊 Weekly summary ready', body: 'You earned $184.50 this week. Great job!',
+                    time: '3 hours ago', read: true },
+                { id: 4, title: '⚠️ Document expiring', body: 'Your vehicle insurance expires in 30 days',
+                    time: '1 day ago', read: true },
+            ];
+
+            let currentDetailOrderId = null;
+            let mapAnimId = null;
+            let mapState = { orderId: null, riderX: 0, riderY: 0, pickupX: 0, pickupY: 0, dropX: 0, dropY: 0,
+            phase: 'pickup' };
+
+            // ============ HELPERS ============
+            function getOrderById(id) { return [...availableOrders, ...activeOrders, ...completedOrders].find(o => o
+                    .id === id); }
+
+            function todayEarnings() { return completedOrders.filter(o => isToday(new Date(o.completedAt))).reduce((s, o) =>
+                    s + o.total + o.tip, 0); }
+
+            function isToday(d) { const t = new Date(); return d.getDate() === t.getDate() && d.getMonth() === t.getMonth() &&
+                    d.getFullYear() === t.getFullYear(); }
+
+            function totalEarnings() { return completedOrders.reduce((s, o) => s + o.total + o.tip, 0); }
+
+            function unreadCount() { return notifications.filter(n => !n.read).length; }
+
+            window.showToast = function(msg) {
+                const c = document.getElementById('toastContainer');
+                const t = document.createElement('div');
+                t.className = 'toast';
+                t.textContent = msg;
+                c.appendChild(t);
+                setTimeout(() => { if (t.parentNode) t.remove(); }, 2600);
+            };
+
+            // ============ NAVIGATION ============
+            function navigateTo(screenId) {
+                if (mapAnimId) { cancelAnimationFrame(mapAnimId);
+                    mapAnimId = null; }
+                document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+                const target = document.getElementById(screenId);
+                if (target) { target.classList.add('active');
+                    document.getElementById('mainScroll').scrollTop = 0; }
+                updateTabActive(screenId);
+                renderAll();
+            }
+            window.navigateTo = navigateTo;
+
+            function navigateTab(screenId, tabEl) {
+                navigateTo(screenId);
+                document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+                if (tabEl) tabEl.classList.add('active');
+            }
+            window.navigateTab = navigateTab;
+
+            function updateTabActive(screenId) {
+                document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+                const tab = document.querySelector(`.tab-item[data-screen="${screenId}"]`);
+                if (tab) tab.classList.add('active');
+            }
+
+            function renderAll() {
+                renderDashboard();
+                renderAvailableOrders();
+                renderActiveOrders();
+                renderEarnings();
+                renderNotifications();
+                updateBadges();
+                if (currentDetailOrderId) renderOrderDetail(currentDetailOrderId);
+            }
+
+            function updateBadges() {
+                const badge = document.getElementById('activeOrdersBadge');
+                if (activeOrders.length > 0) { badge.style.display = 'flex';
+                    badge.textContent = activeOrders.length; } else { badge.style.display = 'none'; }
+                const notifBadge = document.getElementById('notifBadge');
+                const uc = unreadCount();
+                if (uc > 0) { notifBadge.style.display = 'flex';
+                    notifBadge.textContent = uc; } else { notifBadge.style.display = 'none'; }
+            }
+
+            // ============ LOGIN ============
+            window.handleLogin = function() {
+                const email = document.getElementById('riderEmail').value.trim();
+                if (email) { rider.name = email.split('@')[0];
+                    rider.email = email; }
+                document.getElementById('riderName').textContent = rider.name;
+                document.getElementById('profileName').textContent = rider.name;
+                document.getElementById('profileEmail').textContent = rider.email;
+                document.getElementById('mainTabBar').style.display = 'flex';
+                navigateTo('dashboardScreen');
+                showToast('✅ Welcome back, ' + rider.name + '!');
+                renderAll();
+            };
+            window.handleLogout = function() {
+                document.getElementById('mainTabBar').style.display = 'none';
+                document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+                document.getElementById('loginScreen').classList.add('active');
+                document.getElementById('mainScroll').scrollTop = 0;
+                showToast('👋 Signed out successfully');
+            };
+
+            // ============ ONLINE TOGGLE ============
+            window.toggleOnline = function() {
+                rider.isOnline = !rider.isOnline;
+                const toggle = document.getElementById('onlineToggle');
+                const statusText = document.getElementById('onlineStatusText');
+                if (rider.isOnline) { toggle.classList.add('active');
+                    statusText.textContent = 'Online';
+                    statusText.style.color = 'var(--g600)';
+                    showToast('🟢 You are now Online'); } else { toggle.classList.remove('active');
+                    statusText.textContent = 'Offline';
+                    statusText.style.color = 'var(--s400)';
+                    showToast('🔴 You are now Offline'); }
+                renderDashboard();
+            };
+
+            // ============ DASHBOARD ============
+            function renderDashboard() {
+                document.getElementById('todayEarnings').textContent = '$' + todayEarnings().toFixed(2);
+                document.getElementById('completedCount').textContent = completedOrders.length;
+                const container = document.getElementById('availableOrdersContainer');
+                const displayOrders = rider.isOnline ? availableOrders : [];
+                if (displayOrders.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><div class="empty-icon">' + (rider.isOnline ?
+                        '📭' : '🔴') + '</div><h4>' + (rider.isOnline ? 'No orders nearby' :
+                        'Go Online to see orders') + '</h4><p class="text-muted">' + (rider.isOnline ?
+                        'New orders will appear here' : 'Toggle the switch to go online') + '</p></div>';
+                } else {
+                    container.innerHTML = displayOrders.slice(0, 3).map(o => `
+                <div class="card order-card" onclick="acceptOrder(${o.id})" style="cursor:pointer;">
+                  <div class="flex-between mb-4"><strong>#${o.id}</strong> <span class="order-status pending">🆕 New</span></div>
+                  <p class="text-sm mb-2">📍 ${o.pickup.split(',')[0]}</p>
+                  <p class="text-sm mb-4">🏠 ${o.dropoff.split(',')[0]}</p>
+                  <div class="flex-between"><span class="font-bold text-green">$${o.total.toFixed(2)}</span><span class="text-muted">📦 ${o.items} items · ${o.distance}</span></div>
+                  <button class="btn btn-primary mt-8" style="padding:10px;" onclick="event.stopPropagation();acceptOrder(${o.id})">Accept Order</button>
+                </div>`).join('');
+                    if (availableOrders.length > 3) container.innerHTML +=
+                        '<p class="text-center mt-8"><a style="color:var(--g600);cursor:pointer;font-weight:600;" onclick="navigateTo(\'availableOrdersScreen\')">View all ' +
+                        availableOrders.length + ' orders →</a></p>';
+                }
+            }
+
+            // ============ AVAILABLE ORDERS ============
+            function renderAvailableOrders() {
+                const container = document.getElementById('allAvailableOrdersContainer');
+                if (!container) return;
+                if (availableOrders.length === 0) { container.innerHTML =
+                        '<div class="empty-state"><div class="empty-icon">📭</div><h4>No available orders</h4></div>'; return; }
+                container.innerHTML = availableOrders.map(o => `
+                <div class="card" onclick="acceptOrder(${o.id})" style="cursor:pointer;">
+                  <div class="flex-between mb-4"><strong>#${o.id}</strong> <span class="order-status pending">🆕 New</span></div>
+                  <p class="text-sm mb-2">📍 ${o.pickup}</p>
+                  <p class="text-sm mb-4">🏠 ${o.dropoff}</p>
+                  <div class="flex-between"><span class="font-bold text-green">$${o.total.toFixed(2)}</span><span class="text-muted">📦 ${o.items} items · ${o.distance}</span></div>
+                  <div class="flex-between mt-4"><span class="text-amber">🎁 Tip: $${o.tip.toFixed(2)}</span><button class="btn btn-primary" style="padding:8px 16px;font-size:12px;" onclick="event.stopPropagation();acceptOrder(${o.id})">Accept</button></div>
+                </div>`).join('');
+            }
+            window.filterAvailableOrders = function(query) {
+                const q = query.toLowerCase().trim();
+                const container = document.getElementById('allAvailableOrdersContainer');
+                const filtered = q ? availableOrders.filter(o => o.pickup.toLowerCase().includes(q) || o.dropoff
+                    .toLowerCase().includes(q) || o.id.toString().includes(q)) : availableOrders;
+                container.innerHTML = filtered.length === 0 ?
+                    '<div class="empty-state"><div class="empty-icon">🔍</div><h4>No matching orders</h4></div>' :
+                    filtered.map(o => `
+                <div class="card" onclick="acceptOrder(${o.id})" style="cursor:pointer;">
+                  <div class="flex-between mb-4"><strong>#${o.id}</strong> <span class="order-status pending">🆕 New</span></div>
+                  <p class="text-sm mb-2">📍 ${o.pickup}</p><p class="text-sm mb-4">🏠 ${o.dropoff}</p>
+                  <div class="flex-between"><span class="font-bold text-green">$${o.total.toFixed(2)}</span><span class="text-muted">📦 ${o.items} items</span></div>
+                  <button class="btn btn-primary mt-8" style="padding:10px;" onclick="event.stopPropagation();acceptOrder(${o.id})">Accept Order</button>
+                </div>`).join('');
+            };
+
+            // ============ ACCEPT ORDER ============
+            window.acceptOrder = function(orderId) {
+                if (!rider.isOnline) { showToast('🔴 Please go online first'); return; }
+                const idx = availableOrders.findIndex(o => o.id === orderId);
+                if (idx === -1) return;
+                const order = availableOrders.splice(idx, 1)[0];
+                order.status = 'accepted';
+                order.acceptedAt = new Date();
+                activeOrders.push(order);
+                notifications.unshift({ id: Date.now(), title: '✅ Order Accepted', body: 'Order #' + orderId +
+                        ' · $' + order.total.toFixed(2), time: 'Just now', read: false });
+                showToast('✅ Order #' + orderId + ' accepted!');
+                renderAll();
+                navigateTo('activeOrdersScreen');
+            };
+
+            // ============ ACTIVE ORDERS ============
+            function renderActiveOrders() {
+                const container = document.getElementById('activeOrdersList');
+                if (!container) return;
+                if (activeOrders.length === 0) { container.innerHTML =
+                        '<div class="empty-state"><div class="empty-icon">📋</div><h4>No active orders</h4><p class="text-muted">Accepted orders will appear here</p></div>'; return; }
+                container.innerHTML = activeOrders.map(o => {
+                    const statusLabels = { accepted: 'Accepted', picked: 'Picked Up', onway: 'On the Way' };
+                    const progressWidth = { accepted: '25%', picked: '50%', onway: '75%' };
+                    return `
+                <div class="card" onclick="openOrderDetail(${o.id})" style="cursor:pointer;">
+                  <div class="flex-between mb-4"><strong>#${o.id}</strong> <span class="order-status ${o.status}">${statusLabels[o.status]||o.status}</span></div>
+                  <p class="text-sm mb-2">📍 ${o.pickup.split(',')[0]}</p>
+                  <p class="text-sm mb-4">🏠 ${o.dropoff.split(',')[0]}</p>
+                  <div class="flex-between"><span class="font-bold text-green">$${o.total.toFixed(2)}</span><span class="text-muted">📦 ${o.items} items</span></div>
+                  <div class="progress-bar mt-8"><div class="progress-fill green" style="width:${progressWidth[o.status]||'25%'};"></div></div>
+                </div>`;
+                }).join('');
+            }
+
+            // ============ ORDER DETAIL ============
+            window.openOrderDetail = function(orderId) {
+                currentDetailOrderId = orderId;
+                renderOrderDetail(orderId);
+                navigateTo('orderDetailScreen');
+            };
+
+            function renderOrderDetail(orderId) {
+                const order = getOrderById(orderId);
+                if (!order) return;
+                document.getElementById('detailOrderId').textContent = order.id;
+                document.getElementById('pickupAddress').textContent = order.pickup;
+                document.getElementById('dropoffAddress').textContent = order.dropoff;
+                document.getElementById('detailItemCount').textContent = order.items;
+                document.getElementById('detailOrderTotal').textContent = '$' + order.total.toFixed(2);
+                document.getElementById('detailOrderTip').textContent = '$' + order.tip.toFixed(2);
+                document.getElementById('detailEarnings').textContent = '$' + (order.total + order.tip).toFixed(2);
+                document.getElementById('detailCustomerName').textContent = order.customer || 'Customer';
+                document.getElementById('detailCustomerPhone').textContent = order.customerPhone || '+234 800 000 0000';
+                const statusEl = document.getElementById('detailOrderStatus');
+                const labels = { accepted: 'Accepted', picked: 'Picked Up', onway: 'On the Way',
+                completed: 'Completed' };
+                statusEl.textContent = labels[order.status] || order.status;
+                statusEl.className = 'order-status ' + order.status;
+                const actions = document.getElementById('orderStatusActions');
+                if (order.status === 'accepted') actions.innerHTML =
+                    '<button class="btn btn-primary" onclick="updateOrderStatus(' + order.id +
+                    ',\'picked\')">📦 Mark as Picked Up</button>';
+                else if (order.status === 'picked') actions.innerHTML =
+                    '<button class="btn btn-primary" onclick="updateOrderStatus(' + order.id +
+                    ',\'onway\')">🚚 Start Delivery (On the Way)</button>';
+                else if (order.status === 'onway') actions.innerHTML =
+                    '<button class="btn btn-primary" onclick="updateOrderStatus(' + order.id +
+                    ',\'completed\')">✅ Confirm Delivery</button>';
+                else actions.innerHTML =
+                '<div class="card text-center"><span style="font-size:32px;">🎉</span><p class="font-bold text-green mt-4">Order Delivered!</p></div>';
+            }
+
+            window.updateOrderStatus = function(orderId, newStatus) {
+                const order = activeOrders.find(o => o.id === orderId);
+                if (!order) return;
+                if (newStatus === 'completed') {
+                    order.status = 'completed';
+                    order.completedAt = new Date();
+                    activeOrders.splice(activeOrders.indexOf(order), 1);
+                    completedOrders.push(order);
+                    notifications.unshift({ id: Date.now(), title: '🎉 Order Delivered!', body: 'Order #' + orderId +
+                            ' · Earned $' + (order.total + order.tip).toFixed(2), time: 'Just now', read: false });
+                    showToast('🎉 Order #' + orderId + ' delivered!');
+                    currentDetailOrderId = null;
+                    if (mapAnimId) { cancelAnimationFrame(mapAnimId);
+                        mapAnimId = null; }
+                    navigateTo('dashboardScreen');
+                } else {
+                    order.status = newStatus;
+                    showToast('📦 Status updated: ' + newStatus);
+                    renderOrderDetail(orderId);
+                }
+                renderAll();
+            };
+
+            // ============ MAP / NAVIGATION ============
+            window.openMapForOrder = function() {
+                if (!currentDetailOrderId) return;
+                const order = getOrderById(currentDetailOrderId);
+                if (!order) return;
+                navigateTo('mapScreen');
+                initMap(order);
+            };
+            window.closeMap = function() {
+                if (mapAnimId) { cancelAnimationFrame(mapAnimId);
+                    mapAnimId = null; }
+                if (currentDetailOrderId) navigateTo('orderDetailScreen');
+                else navigateTo('activeOrdersScreen');
+            };
+
+            function initMap(order) {
+                mapState.orderId = order.id;
+                const canvas = document.getElementById('mapCanvas');
+                const container = document.getElementById('mapContainer');
+                canvas.width = container.offsetWidth;
+                canvas.height = container.offsetHeight;
+                const w = canvas.width,
+                    h = canvas.height;
+                const latMin = 6.38,
+                    latMax = 6.52,
+                    lngMin = 3.36,
+                    lngMax = 3.48;
+
+                function toX(lng) { return ((lng - lngMin) / (lngMax - lngMin)) * w; }
+
+                function toY(lat) { return (1 - (lat - latMin) / (latMax - latMin)) * h; }
+                mapState.pickupX = toX(order.pickupLng);
+                mapState.pickupY = toY(order.pickupLat);
+                mapState.dropX = toX(order.dropLng);
+                mapState.dropY = toY(order.dropLat);
+                if (order.status === 'accepted') { mapState.riderX = mapState.pickupX - 40;
+                    mapState.riderY = mapState.pickupY + 35;
+                    mapState.phase = 'pickup'; } else if (order.status === 'picked') { mapState.riderX = mapState
+                        .pickupX;
+                    mapState.riderY = mapState.pickupY;
+                    mapState.phase = 'dropoff'; } else if (order.status === 'onway') { mapState.riderX = (mapState
+                        .pickupX + mapState.dropX) / 2;
+                    mapState.riderY = (mapState.pickupY + mapState.dropY) / 2;
+                    mapState.phase = 'dropoff'; }
+                document.getElementById('mapOrderStatusBadge').textContent = order.status === 'accepted' ? 'Accepted' :
+                    order.status === 'picked' ? 'Picked Up' : order.status === 'onway' ? 'On the Way' : order.status;
+                document.getElementById('mapOrderStatusBadge').className = 'order-status ' + (order.status || 'onway');
+                document.getElementById('navPickupBtn').style.display = order.status === 'accepted' ? 'block' : 'none';
+                document.getElementById('navDropoffBtn').style.display = (order.status === 'picked' || order.status ===
+                    'onway') ? 'block' : 'none';
+                updateMapUI();
+                if (mapAnimId) cancelAnimationFrame(mapAnimId);
+
+                function draw() {
+                    const ctx = canvas.getContext('2d');
+                    ctx.clearRect(0, 0, w, h);
+                    ctx.fillStyle = '#e8f5e9';
+                    ctx.fillRect(0, 0, w, h);
+                    ctx.strokeStyle = '#c8e6c9';
+                    ctx.lineWidth = 1;
+                    for (let i = 0; i < w; i += 35) { ctx.beginPath();
+                        ctx.moveTo(i, 0);
+                        ctx.lineTo(i, h);
+                        ctx.stroke(); }
+                    for (let j = 0; j < h; j += 35) { ctx.beginPath();
+                        ctx.moveTo(0, j);
+                        ctx.lineTo(w, j);
+                        ctx.stroke(); }
+                    ctx.beginPath();
+                    ctx.moveTo(mapState.pickupX, mapState.pickupY);
+                    ctx.lineTo(mapState.dropX, mapState.dropY);
+                    ctx.strokeStyle = '#4caf50';
+                    ctx.lineWidth = 4;
+                    ctx.setLineDash([8, 6]);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                    ctx.fillStyle = '#f44336';
+                    ctx.beginPath();
+                    ctx.arc(mapState.pickupX, mapState.pickupY, 8, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = 'white';
+                    ctx.font = '13px sans-serif';
+                    ctx.fillText('📍', mapState.pickupX - 12, mapState.pickupY - 14);
+                    ctx.fillStyle = '#2196f3';
+                    ctx.beginPath();
+                    ctx.arc(mapState.dropX, mapState.dropY, 8, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillText('🏠', mapState.dropX - 12, mapState.dropY - 14);
+                    ctx.fillStyle = '#ff9800';
+                    ctx.beginPath();
+                    ctx.arc(mapState.riderX, mapState.riderY, 11, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = 'white';
+                    ctx.font = '18px sans-serif';
+                    ctx.fillText('🛵', mapState.riderX - 14, mapState.riderY - 16);
+                    mapAnimId = requestAnimationFrame(draw);
+                }
+                draw();
+            }
+
+            function updateMapUI() {
+                const distToPickup = Math.hypot(mapState.riderX - mapState.pickupX, mapState.riderY - mapState.pickupY) /
+                    8;
+                const distToDrop = Math.hypot(mapState.riderX - mapState.dropX, mapState.riderY - mapState.dropY) / 8;
+                const dist = mapState.phase === 'pickup' ? distToPickup : distToDrop;
+                document.getElementById('mapStatusText').textContent = mapState.phase === 'pickup' ?
+                    'Heading to pickup' : 'Heading to dropoff';
+                document.getElementById('mapETA').textContent = Math.max(1, Math.round(dist * 2.5)) + ' min';
+                document.getElementById('mapDistance').textContent = dist.toFixed(1) + ' km';
+                document.getElementById('mapCurrentLoc').textContent = mapState.phase === 'pickup' ? 'Near FreshMart' :
+                    'Lekki Phase 1';
+            }
+
+            function animateRider(tx, ty, callback) {
+                const sx = mapState.riderX,
+                    sy = mapState.riderY;
+                const duration = 2000,
+                    start = Date.now();
+
+                function step() {
+                    const elapsed = Date.now() - start,
+                        progress = Math.min(elapsed / duration, 1);
+                    mapState.riderX = sx + (tx - sx) * progress;
+                    mapState.riderY = sy + (ty - sy) * progress;
+                    updateMapUI();
+                    if (progress < 1) requestAnimationFrame(step);
+                    else if (callback) callback();
+                }
+                step();
+            }
+            window.navigateToPickup = function() {
+                const order = getOrderById(mapState.orderId);
+                if (!order) return;
+                animateRider(mapState.pickupX, mapState.pickupY, () => {
+                    showToast('📍 Arrived at pickup!');
+                    updateOrderStatus(order.id, 'picked');
+                    mapState.phase = 'dropoff';
+                    document.getElementById('navPickupBtn').style.display = 'none';
+                    document.getElementById('navDropoffBtn').style.display = 'block';
+                    document.getElementById('mapOrderStatusBadge').textContent = 'Picked Up';
+                    document.getElementById('mapOrderStatusBadge').className = 'order-status picked';
+                    updateMapUI();
+                });
+            };
+            window.navigateToDropoff = function() {
+                const order = getOrderById(mapState.orderId);
+                if (!order) return;
+                animateRider(mapState.dropX, mapState.dropY, () => {
+                    showToast('🏠 Arrived at dropoff!');
+                    updateOrderStatus(order.id, 'completed');
+                    document.getElementById('mapOrderStatusBadge').textContent = 'Completed';
+                    document.getElementById('mapOrderStatusBadge').className = 'order-status completed';
+                    updateMapUI();
+                });
+            };
+
+            // ============ EARNINGS ============
+            function renderEarnings() {
+                const totalEl = document.getElementById('totalEarnings');
+                if (totalEl) totalEl.textContent = '$' + totalEarnings().toFixed(2);
+                const history = document.getElementById('earningsHistory');
+                if (!history) return;
+                if (completedOrders.length === 0) { history.innerHTML =
+                        '<div class="empty-state"><div class="empty-icon">💰</div><h4>No earnings yet</h4><p class="text-muted">Complete orders to start earning</p></div>'; return; }
+                history.innerHTML = completedOrders.slice().reverse().map(o => `
+                <div class="card" style="padding:14px;">
+                  <div class="flex-between mb-4"><strong>#${o.id}</strong> <span class="order-status completed">✅ Delivered</span></div>
+                  <div class="flex-between"><span class="text-sm">Order total</span><span>$${o.total.toFixed(2)}</span></div>
+                  <div class="flex-between"><span class="text-sm">Tip</span><span style="color:var(--amber600);">$${o.tip.toFixed(2)}</span></div>
+                  <div class="divider"></div>
+                  <div class="flex-between font-bold"><span>Earned</span><span style="color:var(--g600);font-size:16px;">$${(o.total+o.tip).toFixed(2)}</span></div>
+                  <p class="text-muted mt-4">${o.completedAt.toLocaleTimeString()} · ${o.customer}</p>
+                </div>`).join('');
+            }
+
+            // ============ NOTIFICATIONS ============
+            function renderNotifications() {
+                const container = document.getElementById('notificationsList');
+                if (!container) return;
+                if (notifications.length === 0) { container.innerHTML =
+                        '<div class="empty-state"><div class="empty-icon">🔔</div><h4>No notifications</h4></div>'; return; }
+                container.innerHTML = notifications.map(n => `
+                <div class="card" style="padding:14px;${n.read?'opacity:0.5;':''}" onclick="markRead(${n.id})">
+                  <div class="flex-between mb-4"><strong>${n.title}</strong>${!n.read?'<span class="notification-dot"></span>':''}</div>
+                  <p class="text-sm text-muted">${n.body}</p><p class="text-xs text-muted mt-4">${n.time}</p>
+                </div>`).join('');
+            }
+            window.markRead = function(id) { const n = notifications.find(n => n.id === id); if (n) { n.read = true;
+                    renderNotifications();
+                    updateBadges();
+                    showToast('📖 Marked as read'); } };
+
+            // ============ INIT ============
+            function init() {
+                document.getElementById('mainTabBar').style.display = 'none';
+                document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+                document.getElementById('loginScreen').classList.add('active');
+                document.getElementById('mainScroll').scrollTop = 0;
+            }
+            init();
+            console.log('🛵 GrocerEase Rider Pro v4.0 — Complete A-to-Z Delivery Partner App');
+            console.log(
+                '📱 Screens: Login | Dashboard | Available Orders | Active Orders | Order Detail | Live Map Navigation | Earnings | Notifications | Profile'
+                );
+            console.log(
+                '🔧 Features: Online/Offline Toggle · Accept Orders · Status Tracking · Live GPS Map · ETA & Distance · Earnings History · Notifications · Profile Management'
+                );
+        })();
+    </script>
+</body>
+</html>
